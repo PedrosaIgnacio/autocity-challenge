@@ -1,0 +1,39 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model users {
+  id       Int    @id @default(autoincrement())
+  email    String @unique @db.VarChar(255)
+  password String @db.VarChar(255)
+  name     String @db.VarChar(255)
+}
+
+model facturas {
+  id               Int               @id @default(autoincrement())
+  cliente          String            @db.VarChar(255)
+  fecha            DateTime          @db.DateTime(6)
+  total            Float
+  detalles_factura factura_detalle[]
+}
+
+model factura_detalle {
+  id              Int      @id @default(autoincrement())
+  producto        String   @db.VarChar(255)
+  cantidad        Int
+  precio_unitario Float
+  subtotal        Float
+  factura_id      Int
+  factura         facturas @relation(fields: [factura_id], references: [id], onDelete: Cascade)
+}
